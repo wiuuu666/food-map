@@ -1,0 +1,375 @@
+/* 自定义样式 */
+
+/* 基础样式 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    line-height: 1.6;
+}
+
+/* 地图容器样式 */
+#map {
+    z-index: 1;
+}
+
+/* Leaflet 弹窗样式优化 */
+.leaflet-popup-content-wrapper {
+    border-radius: 12px !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15) !important;
+}
+
+.leaflet-popup-content {
+    margin: 12px 16px !important;
+}
+
+.leaflet-popup-tip {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* 餐厅卡片样式 */
+.restaurant-card {
+    transition: all 0.3s ease;
+}
+
+.restaurant-card:hover {
+    transform: translateY(-4px);
+}
+
+/* 学校选择器样式 */
+#school-selector {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    background-size: 16px;
+    padding-right: 32px;
+}
+
+/* 筛选器下拉样式 */
+select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    background-size: 16px;
+    padding-right: 32px;
+}
+
+/* 搜索框样式 */
+#search-input {
+    transition: all 0.3s ease;
+}
+
+#search-input:focus {
+    box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+}
+
+/* 随机推荐按钮动画 */
+#random-btn {
+    transition: all 0.3s ease;
+}
+
+#random-btn:active {
+    transform: scale(0.95);
+}
+
+/* 摇一摇动画 */
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+    20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+.animate-shake {
+    animation: shake 0.5s ease-in-out;
+}
+
+/* 脉冲动画 */
+@keyframes pulse-once {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.animate-pulse-once {
+    animation: pulse-once 0.5s ease-in-out;
+}
+
+/* 快速筛选按钮 */
+.quick-filter {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    background-color: #f3f4f6;
+    color: #6b7280;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.quick-filter:hover {
+    background-color: #e5e7eb;
+}
+
+.quick-filter.active {
+    background-color: #FF6B35;
+    color: white;
+}
+
+/* 排行榜项目悬停效果 */
+#rating-ranking > div:hover,
+#popularity-ranking > div:hover,
+#budget-ranking > div:hover {
+    background-color: #f9fafb;
+}
+
+/* 模态框样式 */
+#detail-modal {
+    backdrop-filter: blur(4px);
+}
+
+#detail-modal > div {
+    animation: modalSlideIn 0.3s ease;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 滚动条样式 */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #a1a1a1;
+}
+
+/* Hero 区域渐变动画 */
+section:first-of-type {
+    background-size: 200% 200%;
+    animation: gradientShift 10s ease infinite;
+}
+
+@keyframes gradientShift {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+/* 地图图例响应式 */
+@media (max-width: 640px) {
+    #map {
+        height: 300px !important;
+    }
+
+    .flex.gap-4.mt-4 {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+/* 导航栏移动端适配 */
+@media (max-width: 768px) {
+    header nav {
+        display: none;
+    }
+
+    header .flex.items-center.space-x-2 {
+        flex-direction: column;
+        align-items: flex-end;
+    }
+
+    header .flex.items-center.space-x-2 label {
+        display: none;
+    }
+}
+
+/* 餐厅网格响应式 */
+@media (max-width: 640px) {
+    #restaurant-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* 排行榜响应式 */
+@media (max-width: 768px) {
+    #ranking-section .grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* 加载动画 */
+.loading {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #f3f3f3;
+    border-top: 2px solid #FF6B35;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* 淡入动画 */
+.fade-in {
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* 标签样式 */
+.tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+/* 响应式字体 */
+@media (max-width: 640px) {
+    h1 {
+        font-size: 1.5rem !important;
+    }
+
+    h2 {
+        font-size: 1.25rem !important;
+    }
+
+    section:first-of-type h2 {
+        font-size: 1.5rem !important;
+    }
+}
+
+/* 菜品标签悬停效果 */
+#modal-dishes span {
+    transition: all 0.2s ease;
+    cursor: default;
+}
+
+#modal-dishes span:hover {
+    transform: scale(1.05);
+    box-shadow: 0 2px 8px rgba(255, 107, 53, 0.2);
+}
+
+/* 评价卡片样式 */
+#modal-reviews > div {
+    transition: all 0.2s ease;
+}
+
+#modal-reviews > div:hover {
+    background-color: #f3f4f6;
+}
+
+/* 地图标记悬停效果 */
+.restaurant-marker > div:hover {
+    transform: scale(1.1);
+    transition: transform 0.2s ease;
+}
+
+/* 收藏按钮效果 */
+.favorite-btn:hover {
+    transform: scale(1.1);
+}
+
+/* Toast 样式 */
+#toast {
+    transition: opacity 0.3s ease;
+}
+
+/* 打烊餐厅样式 */
+.restaurant-card.opacity-60 {
+    filter: grayscale(20%);
+}
+
+/* 快速筛选区域滚动 */
+section:nth-of-type(2) > div > div {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+
+section:nth-of-type(2) > div > div::-webkit-scrollbar {
+    display: none;
+}
+
+/* 打印样式 */
+@media print {
+    header, footer, #map-section, #detail-modal, section:nth-of-type(2) {
+        display: none !important;
+    }
+
+    .restaurant-card {
+        break-inside: avoid;
+        box-shadow: none !important;
+        border: 1px solid #e5e7eb;
+    }
+}
+
+/* 安全区域适配（刘海屏） */
+@supports (padding: max(0px)) {
+    body {
+        padding-left: max(0px, env(safe-area-inset-left));
+        padding-right: max(0px, env(safe-area-inset-right));
+    }
+
+    footer {
+        padding-bottom: max(2rem, env(safe-area-inset-bottom));
+    }
+}
+
+/* 深色模式支持 */
+@media (prefers-color-scheme: dark) {
+    /* 如果需要可以添加深色模式样式 */
+}

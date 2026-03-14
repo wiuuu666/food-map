@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大学城美食地图 - 发现身边的美味</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FF6B35',
+                        secondary: '#F7C59F',
+                        accent: '#2EC4B6',
+                        dark: '#1A1A2E',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <span class="text-3xl">🍜</span>
+                    <h1 class="text-2xl font-bold text-primary">大学城美食地图</h1>
+                </div>
+                <nav class="hidden md:flex items-center space-x-6">
+                    <a href="#map-section" class="text-gray-600 hover:text-primary transition">美食地图</a>
+                    <a href="#list-section" class="text-gray-600 hover:text-primary transition">餐厅列表</a>
+                    <a href="#ranking-section" class="text-gray-600 hover:text-primary transition">人气排行</a>
+                </nav>
+                <!-- School Selector -->
+                <div class="flex items-center space-x-2">
+                    <label class="text-sm text-gray-500">我的学校:</label>
+                    <select id="school-selector" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                        <option value="all">全部学校</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section with Random Recommendation -->
+    <section class="bg-gradient-to-r from-primary to-orange-400 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <h2 class="text-3xl font-bold mb-2">今天吃什么？</h2>
+            <p id="time-slot-hint" class="text-white/90 mb-2">让美食地图帮你决定！</p>
+            <p id="current-time" class="text-white/70 text-sm mb-4"></p>
+            <div class="flex flex-wrap justify-center gap-3 mb-6">
+                <button id="random-btn" class="bg-white text-primary px-8 py-3 rounded-full font-bold text-lg hover:shadow-lg transform hover:scale-105 transition-all">
+                    🎲 随机推荐
+                </button>
+                <button id="shake-btn" class="bg-white/20 text-white border-2 border-white px-6 py-3 rounded-full font-bold hover:bg-white/30 transition-all">
+                    📱 摇一摇
+                </button>
+            </div>
+            <div id="random-result" class="mt-6 hidden">
+                <div class="bg-white/20 backdrop-blur rounded-xl p-4 inline-block animate-pulse-once">
+                    <p class="text-xl font-bold" id="random-name"></p>
+                    <p class="text-sm text-white/80" id="random-info"></p>
+                    <div class="flex items-center justify-center gap-4 mt-2 text-sm text-white/70">
+                        <span id="random-walk"></span>
+                        <span id="random-status"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Filters -->
+    <section class="bg-white border-b py-4">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex flex-wrap items-center gap-3">
+                <span class="text-sm text-gray-500">快速筛选:</span>
+                <button class="quick-filter active" data-filter="all">全部</button>
+                <button class="quick-filter" data-filter="openNow">🟢 营业中</button>
+                <button class="quick-filter" data-filter="favorites">❤️ 我的收藏</button>
+                <button class="quick-filter" data-filter="scene-solo">🧑 一人食</button>
+                <button class="quick-filter" data-filter="scene-group">👥 聚餐</button>
+                <button class="quick-filter" data-filter="scene-date">💕 约会</button>
+                <button class="quick-filter" data-filter="scene-late">🌙 夜宵</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Map Section -->
+    <section id="map-section" class="py-8">
+        <div class="max-w-7xl mx-auto px-4">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">📍 美食地图</h2>
+            <div id="map" class="w-full h-96 md:h-[500px] rounded-2xl shadow-lg"></div>
+            <!-- Map Legend -->
+            <div class="flex flex-wrap gap-4 mt-4 justify-center">
+                <div class="flex items-center space-x-2">
+                    <span class="w-4 h-4 bg-blue-500 rounded-full"></span>
+                    <span class="text-sm text-gray-600">大学城本部</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="w-4 h-4 bg-green-500 rounded-full"></span>
+                    <span class="text-sm text-gray-600">理工大学</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="w-4 h-4 bg-purple-500 rounded-full"></span>
+                    <span class="text-sm text-gray-600">师范大学</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="w-4 h-4 bg-red-500 rounded-full"></span>
+                    <span class="text-sm text-gray-600">医科大学</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Restaurant List Section -->
+    <section id="list-section" class="py-8 bg-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">🍽️ 餐厅列表</h2>
+
+            <!-- Filters -->
+            <div class="flex flex-wrap gap-4 mb-6">
+                <!-- Scene Filter -->
+                <div class="flex items-center space-x-2">
+                    <label class="text-sm text-gray-600">场景:</label>
+                    <select id="scene-filter" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                        <option value="all">全部场景</option>
+                        <option value="solo">🧑 一人食</option>
+                        <option value="group">👥 聚餐</option>
+                        <option value="date">💕 约会</option>
+                        <option value="late">🌙 夜宵</option>
+                        <option value="study">📚 学习工作</option>
+                    </select>
+                </div>
+
+                <!-- Category Filter -->
+                <div class="flex items-center space-x-2">
+                    <label class="text-sm text-gray-600">分类:</label>
+                    <select id="category-filter" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                        <option value="all">全部类型</option>
+                        <option value="chinese">🥢 中餐</option>
+                        <option value="western">🍔 西餐</option>
+                        <option value="japanese">🍜 日料</option>
+                        <option value="korean">🍗 韩料</option>
+                        <option value="snack">🍢 小吃</option>
+                        <option value="drink">🧋 饮品</option>
+                        <option value="dessert">🍰 甜品</option>
+                    </select>
+                </div>
+
+                <!-- Price Filter -->
+                <div class="flex items-center space-x-2">
+                    <label class="text-sm text-gray-600">人均:</label>
+                    <select id="price-filter" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                        <option value="all">不限</option>
+                        <option value="low">💰 20元以下</option>
+                        <option value="medium">💰 20-50元</option>
+                        <option value="high">💰 50元以上</option>
+                    </select>
+                </div>
+
+                <!-- Rating Filter -->
+                <div class="flex items-center space-x-2">
+                    <label class="text-sm text-gray-600">评分:</label>
+                    <select id="rating-filter" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                        <option value="all">不限</option>
+                        <option value="4.5">⭐ 4.5分以上</option>
+                        <option value="4">⭐ 4分以上</option>
+                        <option value="3.5">⭐ 3.5分以上</option>
+                    </select>
+                </div>
+
+                <!-- Open Now Filter -->
+                <div class="flex items-center space-x-2">
+                    <input type="checkbox" id="open-now-filter" class="w-4 h-4 text-primary rounded focus:ring-primary">
+                    <label for="open-now-filter" class="text-sm text-gray-600">仅营业中</label>
+                </div>
+
+                <!-- Search -->
+                <div class="flex-1 min-w-[200px]">
+                    <input type="text" id="search-input" placeholder="🔍 搜索餐厅名称或菜品..." class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                </div>
+            </div>
+
+            <!-- Restaurant Grid -->
+            <div id="restaurant-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Restaurant cards will be dynamically inserted here -->
+            </div>
+
+            <!-- No Results -->
+            <div id="no-results" class="hidden text-center py-12">
+                <span class="text-6xl">🔍</span>
+                <p class="text-gray-500 mt-4">没有找到符合条件的餐厅</p>
+                <button onclick="App.clearFilters()" class="mt-4 text-primary hover:underline">清除筛选条件</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ranking Section -->
+    <section id="ranking-section" class="py-8 bg-gradient-to-b from-gray-50 to-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">🏆 人气排行榜</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Rating Ranking -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h3 class="text-lg font-bold text-gray-700 mb-4 flex items-center">
+                        <span class="text-2xl mr-2">⭐</span>评分最高
+                    </h3>
+                    <div id="rating-ranking" class="space-y-3">
+                        <!-- Will be dynamically inserted -->
+                    </div>
+                </div>
+
+                <!-- Popularity Ranking -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h3 class="text-lg font-bold text-gray-700 mb-4 flex items-center">
+                        <span class="text-2xl mr-2">🔥</span>最受欢迎
+                    </h3>
+                    <div id="popularity-ranking" class="space-y-3">
+                        <!-- Will be dynamically inserted -->
+                    </div>
+                </div>
+
+                <!-- Budget Friendly -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h3 class="text-lg font-bold text-gray-700 mb-4 flex items-center">
+                        <span class="text-2xl mr-2">💰</span>性价比之王
+                    </h3>
+                    <div id="budget-ranking" class="space-y-3">
+                        <!-- Will be dynamically inserted -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Restaurant Detail Modal -->
+    <div id="detail-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="relative">
+                <div id="modal-image" class="w-full h-48 bg-gray-200 rounded-t-2xl flex items-center justify-center">
+                    <span class="text-6xl">🍽️</span>
+                </div>
+                <button id="close-modal" class="absolute top-4 right-4 bg-white/80 rounded-full w-8 h-8 flex items-center justify-center hover:bg-white transition">
+                    ✕
+                </button>
+                <!-- Favorite Button -->
+                <button id="favorite-btn" class="absolute top-4 left-4 bg-white/80 rounded-full w-10 h-10 flex items-center justify-center hover:bg-white transition text-2xl">
+                    🤍
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="flex items-start justify-between">
+                    <h3 id="modal-name" class="text-2xl font-bold text-gray-800"></h3>
+                    <span id="modal-status" class="px-3 py-1 rounded-full text-sm font-medium"></span>
+                </div>
+                <div class="flex items-center space-x-4 mt-2">
+                    <span id="modal-rating" class="flex items-center text-yellow-500">
+                        <span class="mr-1">⭐</span>
+                        <span></span>
+                    </span>
+                    <span id="modal-price" class="text-gray-500"></span>
+                    <span id="modal-category" class="bg-primary/10 text-primary px-2 py-1 rounded text-sm"></span>
+                </div>
+
+                <!-- Distance Info -->
+                <div id="modal-distance" class="mt-3 p-3 bg-gray-50 rounded-lg">
+                    <p class="text-sm text-gray-500 mb-2">📍 从学校出发步行时间:</p>
+                    <div id="modal-walk-times" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <!-- Warning for bad reviews -->
+                <div id="modal-warning" class="hidden mt-3 p-3 bg-red-50 border border-red-200 rounded-lg">
+                    <p class="text-red-600 text-sm font-medium">⚠️ 踩雷预警</p>
+                    <p id="modal-warning-text" class="text-red-500 text-sm mt-1"></p>
+                </div>
+
+                <div class="mt-4 space-y-3">
+                    <div class="flex items-center text-gray-600">
+                        <span class="w-24 text-gray-400">📍 地址</span>
+                        <span id="modal-address"></span>
+                    </div>
+                    <div class="flex items-center text-gray-600">
+                        <span class="w-24 text-gray-400">🕐 营业时间</span>
+                        <span id="modal-hours"></span>
+                    </div>
+                    <div class="flex items-center text-gray-600">
+                        <span class="w-24 text-gray-400">📞 电话</span>
+                        <span id="modal-phone"></span>
+                    </div>
+                </div>
+
+                <!-- Price Info -->
+                <div class="mt-4 p-3 bg-orange-50 rounded-lg">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-600">人均消费:</span>
+                        <span id="modal-avg-price" class="text-primary font-bold"></span>
+                    </div>
+                    <div class="flex justify-between text-sm mt-1">
+                        <span class="text-gray-600">吃饱最低:</span>
+                        <span id="modal-min-spend" class="text-green-600 font-bold"></span>
+                    </div>
+                </div>
+
+                <div class="mt-6">
+                    <h4 class="font-bold text-gray-700 mb-2">🍽️ 招牌推荐</h4>
+                    <div id="modal-dishes" class="flex flex-wrap gap-2">
+                        <!-- Dishes tags -->
+                    </div>
+                </div>
+
+                <!-- Scenes -->
+                <div class="mt-4">
+                    <h4 class="font-bold text-gray-700 mb-2">🏷️ 适合场景</h4>
+                    <div id="modal-scenes" class="flex flex-wrap gap-2">
+                        <!-- Scene tags -->
+                    </div>
+                </div>
+
+                <div class="mt-6">
+                    <h4 class="font-bold text-gray-700 mb-2">💬 用户评价</h4>
+                    <div id="modal-reviews" class="space-y-3">
+                        <!-- Reviews -->
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="mt-6 flex gap-3">
+                    <button id="navigate-btn" class="flex-1 bg-primary text-white py-3 rounded-xl font-medium hover:bg-orange-600 transition">
+                        🗺️ 导航前往
+                    </button>
+                    <button id="share-btn" class="flex-1 bg-gray-100 text-gray-700 py-3 rounded-xl font-medium hover:bg-gray-200 transition">
+                        📤 分享给好友
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-full shadow-lg z-50 hidden">
+        <span id="toast-message"></span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-8">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-gray-400">大学城美食地图 © 2024</p>
+            <p class="text-gray-500 text-sm mt-2">为大学生打造的本地美食指南</p>
+            <p class="text-gray-600 text-xs mt-2">数据仅供参考，以实际为准</p>
+        </div>
+    </footer>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- App Scripts -->
+    <script src="js/data.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
